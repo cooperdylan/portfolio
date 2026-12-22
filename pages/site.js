@@ -4,7 +4,7 @@ const me=document.currentScript,mine=!document.getElementById('wsm'),root=docume
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const js=u=>new Promise((y,n)=>{const s=document.createElement('script');s.src=u;s.onload=y;s.onerror=n;document.head.append(s)}),mod=(a,n)=>(a%n+n)%n;
 const pic=f=>(window.WSM_IMG||{})[f]||here+f,CDN='https://images.squarespace-cdn.com/content/v1/5313adffe4b0e36de2982856/';
-const PAGES={photo:['Photo','/photo'],video:['Video','/video'],design:['Design','/designs'],music:['Music','/music-1']};
+const PAGES={photo:['Photo','/photo'],video:['Video','/video'],design:['Design','/designs'],music:['Music','/music-1'],about:['About','/about']};
 // Photos come from these Squarespace galleries. Add or reorder photos there and this page follows.
 const SRC=Object.assign({nature:'/photo/nature',city:'/photo/city',other:'/photo/other',design:'/designs'},root.dataset.src?JSON.parse(root.dataset.src):{}),cache={};
 // Product photos live next to this file in product/ (01.jpg for the page, 01-big.jpg for full screen).
@@ -15,8 +15,8 @@ const gallery=async k=>{if(cache[k])return cache[k];if(k==='product')return cach
  return cache[k]=out};
 const at=(p,px)=>{if(!p.u)return p.src;const n=px*Math.min(devicePixelRatio||1,2);return p.u+'?format='+(n>1500?2500:n>1000?1500:n>750?1000:750)+'w'};
 let off=[];const on=(t,e,f,o)=>{t.addEventListener(e,f,o);off.push(()=>t.removeEventListener(e,f,o))};
-const frame=(page,html)=>{root.innerHTML=`<canvas class="bg" aria-hidden="true"></canvas><header class="top"><a href="/" aria-label="Work Stuff Media home"><svg viewBox="28 154 448 196" fill="#f56830" aria-hidden="true"><path fill-rule="evenodd" d="${LOGO.ring+LOGO.wsm}"/></svg></a><nav aria-label="Main">${Object.entries(PAGES).map(([k,[n,u]])=>`<a href="${u}" data-p="${k}"${k===page?' aria-current="page"':''}>${n}</a>`).join('')}<a class="hire" href="#w-contact">Contact</a></nav></header><main>${html}</main>
-<section class="foot" id="w-contact"><h2>Got work stuff?</h2><a class="mail" href="mailto:cooper@workstuffmedia.com">cooper@workstuffmedia.com</a></section>
+const frame=(page,html)=>{root.innerHTML=`<canvas class="bg" aria-hidden="true"></canvas><header class="top"><a href="/" aria-label="Work Stuff Media home"><svg viewBox="28 154 448 196" fill="#f56830" aria-hidden="true"><path fill-rule="evenodd" d="${LOGO.ring+LOGO.wsm}"/></svg></a><nav aria-label="Main">${Object.entries(PAGES).filter(e=>e[0]!=='about').map(([k,[n,u]])=>`<a href="${u}" data-p="${k}"${k===page?' aria-current="page"':''}>${n}</a>`).join('')}<a class="hire" href="#w-contact">Contact</a></nav></header><main>${html}</main>
+<section class="foot" id="w-contact"><h2>Got work stuff?</h2><a class="mail" href="mailto:cooper@workstuffmedia.com">cooper@workstuffmedia.com</a>${page==='about'?'':'<p class="me"><a href="/about" data-p="about">Who is Cooper?</a></p>'}</section>
 <dialog aria-label="Full screen viewer"><img alt=""><div class="bar"><button data-d="-1">Previous</button><span></span><button data-d="1">Next</button><button data-d="0">Close</button></div></dialog>`;
  const d=$('dialog'),im=$('img',d);let L=[],i=0,x;const show=()=>{const p=L[i];im.src=p.src;im.alt=p.t||p.alt||'Photo '+(i+1);im.className=p.t?'lift':'';const b=new Image();b.onload=()=>{if(L[i]===p)im.src=p.big};b.src=p.big;$('span',d).textContent=i+1+' / '+L.length},go=n=>{i=mod(i+n,L.length);show()};let sw;
  d.onclick=e=>{const v=e.target.dataset.d;if(v==='0'||e.target===d||e.target===im&&!sw)d.close();else if(v)go(+v)};d.onkeydown=e=>{const v={ArrowRight:1,ArrowLeft:-1}[e.key];if(v)go(v)};d.onpointerdown=e=>{x=e.clientX;sw=0};d.onpointerup=e=>{const m=e.clientX-x;if(Math.abs(m)>40){sw=1;go(m<0?1:-1)}};
@@ -77,6 +77,16 @@ music(){
  $('.trk').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const i=+b.dataset.t;if(i===k&&(PV?beat:!au.paused)){PV?st(0):au.pause()}else play(i)};
  au.onplay=()=>st(1);au.onpause=()=>st(0);au.ontimeupdate=()=>prog(au.currentTime,au.duration||TR[k][2]);au.onended=()=>{if(k<TR.length-1)play(k+1)};if(PV){const id=setInterval(()=>{if(beat&&k>=0){fake+=.25;prog(Math.min(fake,TR[k][2]),TR[k][2])}},250);off.push(()=>clearInterval(id))}off.push(()=>{au.pause();beat=0});
  $('.mix').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=MX[b.dataset.m];if(PV){b.textContent='Plays on the real site';return}au.pause();$$('.mix iframe').forEach(f=>f.remove());b.insertAdjacentHTML('afterend',`<iframe allow="autoplay" title="${m[0]}" style="position:absolute;inset:0" src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/${m[1]}&auto_play=true&visual=true&show_artwork=true&color=%23f56830"></iframe>`)}}};
+
+P.about=()=>{
+ const DO=[['video','Video','Shooting and editing. Interviews, recruiting and educational videos, reels and trailers.'],['photo','Photo','Products, events, cities and a whole lot of nature.'],['design','Design','Cover art, flyers and big, loud lettering.'],['music','Music','Original tracks, music for film and DJ mixes.']];
+ frame('about',`<div class="wrap ab"><div class="abt"><div class="sun"><img src="${here}cooper.svg" width="1000" height="686" alt="Illustration of Cooper in a Work Stuff cap, giving two thumbs up"></div><div class="say"><h1>Hey, I'm Cooper.</h1><p class="big">I shoot, edit, design and make music in the Twin Cities.</p>
+ <p>I bought my first camera when I was 10 and grew up making snowboard and jackass-style videos with friends. I've played music since I developed fine motor skills, and I'd mastered MS Paint by the time I was 12.</p>
+ <p>I got my degree in Cinema &amp; Media Studies from the University of Minnesota in 2013, then went freelance. Since then I've done video work for Mayo Clinic, photographed events and a lot of cake pops, edited film trailers, and made original music for video projects.</p>
+ <p>I figure I'll be a pro at all of it by the time I'm 60 or so.</p>
+ <p>Raised in California and Minnesota. A 90's kid with a West Coast heart and a Midwest mentality.</p></div></div>
+ <h2 class="s">What I can do for you</h2><ul class="do">${DO.map(([k,n,t])=>`<li><a href="${PAGES[k][1]}" data-p="${k}"><h3>${n}</h3><p>${t}</p></a></li>`).join('')}</ul>
+ <p class="kit">I bring my own cameras, audio and lighting. I'm open for freelance and part&#8209;time work, in the Twin Cities or remote.</p></div>`)};
 
 const show=async p=>{off.forEach(f=>f());off=[];scrollTo({top:0,behavior:'instant'});document.title=PAGES[p][0]+' — Work Stuff Media';await P[p]()};
 if(PV)root.addEventListener('click',e=>{const a=e.target.closest('a[data-p],a[href^="/"]');if(a){e.preventDefault();if(a.dataset.p){show(a.dataset.p);history.replaceState(null,'','#'+a.dataset.p)}}});
